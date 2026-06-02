@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Parking Control Center</title>
+    <style>
+:root {
+    --bg-main: #0b1329;
+    --bg-card: #1c2541;
+    --text-main: #f8fafc;
+    --text-muted: #8da2bb;
+    --color-blue: #3a86ff;
+    --color-green: #06d6a0;
+    --color-red: #ef476f;
+    --border-color: #3a506b;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+body {
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    padding: 2.5rem 1.5rem;
+    display: flex;
+    justify-content: center;
+}
+
+.container {
+    width: 100%;
+    max-width: 1200px;
+}
+
+/* New Responsive Header Banner with Background Image Blur Overlay */
+.header-banner {
+    position: relative;
+    width: 100%;
+    height: 180px;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 2.5rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    border: 1px solid var(--border-color);
+}
+
+.banner-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: brightness(0.4) contrast(1.1);
+}
+
+.banner-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 1rem;
+    background: linear-gradient(to top, rgba(11, 19, 41, 0.8), transparent);
+}
+
+.banner-overlay h1 {
+    font-size: 2.6rem;
+    font-weight: 800;
+    color: #fff;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+    letter-spacing: -0.5px;
+}
+
+.banner-overlay p {
+    color: var(--text-main);
+    font-size: 1.1rem;
+    margin-top: 0.4rem;
+}
+
+.rate-tag {
+    color: var(--color-green);
+    font-weight: bold;
+}
+
+/* Card Foundations */
+.card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 1.5rem;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+}
+
+/* Dashboard Row */
+.dashboard {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.stat-label {
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    letter-spacing: 0.5px;
+}
+
+.stat-num {
+    font-size: 2.25rem;
+    font-weight: 700;
+    display: block;
+    margin-top: 0.25rem;
+}
+
+.stat-available .stat-num { color: var(--color-green); }
+.stat-occupied .stat-num { color: var(--color-red); }
+
+/* Workspace Split */
+.workspace {
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 2rem;
+}
+
+.controls-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.action-card {
+    border-left: 5px solid var(--border-color);
+}
+
+.action-card.active-border { border-left-color: var(--color-blue); }
+.action-card.danger-border { border-left-color: var(--color-red); }
+
+h3 {
+    font-size: 1.2rem;
+    margin-bottom: 1.25rem;
+    font-weight: 600;
+}
+
+.title-add { color: var(--color-blue); }
+.title-delete { color: var(--color-red); }
+
+/* Forms input UI */
+.form-group {
+    margin-bottom: 1rem;
+}
+
+.form-group label {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-bottom: 0.4rem;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    background: #0f172a;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    color: #fff;
+    font-size: 0.95rem;
+    transition: all 0.2s ease;
+}
+
+.form-group input:focus {
+    outline: none;
+    border-color: var(--color-blue);
+    box-shadow: 0 0 0 2px rgba(58, 134, 255, 0.2);
+}
+
+/* Button Configurations */
+.btn {
+    width: 100%;
+    padding: 0.8rem;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: filter 0.2s;
+}
+
+.btn:hover { filter: brightness(1.15); }
+.btn-add { background: var(--color-blue); color: white; }
+.btn-delete { background: var(--color-red); color: white; }
+
+/* Grid Lot Mapping View */
+.lot-view {
+    display: flex;
+    flex-direction: column;
+}
+
+.parking-matrix {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+    flex-grow: 1;
+}
+
+.slot {
+    background: #111a36;
+    border: 2px dashed #475569;
+    border-radius: 12px;
+    min-height: 110px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.25s ease;
+}
+
+.slot.status-occupied {
+    background: rgba(239, 71, 111, 0.08);
+    border: 2px solid var(--color-red);
+}
+
+.slot.status-free {
+    background: rgba(6, 214, 160, 0.05);
+    border: 2px solid var(--color-green);
+}
+
+.slot-tag {
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+.slot.status-free .slot-tag { color: var(--color-green); }
+.slot.status-occupied .slot-tag { color: var(--color-red); }
+
+.plate-badge {
+    background: #ef476f;
+    color: white;
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 4px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+.owner-lbl {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+}
+
+/* Modal Popup Layout */
+.modal-overlay {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.75);
+    backdrop-filter: blur(4px);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.modal-card {
+    background: #1e293b;
+    border: 2px solid var(--border-color);
+    width: 100%;
+    max-width: 450px;
+    border-radius: 16px;
+    padding: 2rem;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+}
+
+.modal-header {
+    font-size: 1.3rem;
+    font-weight: bold;
+    color: var(--color-green);
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 0.75rem;
+    margin-bottom: 1.25rem;
+    text-align: center;
+}
+
+.receipt-line {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.75rem;
+    font-size: 0.95rem;
+}
+
+.receipt-total {
+    border-top: 2px dashed var(--border-color);
+    padding-top: 0.75rem;
+    margin-top: 1rem;
+    font-size: 1.25rem;
+    font-weight: bold;
+    color: #fff;
+}
+
+#close-modal-btn {
+    margin-top: 1.5rem;
+}
+
+/* Responsive Scaling */
+@media (max-width: 900px) {
+    .workspace { grid-template-columns: 1fr; }
+    .dashboard { grid-template-columns: 1fr; }
+    .parking-matrix { grid-template-columns: repeat(2, 1fr); }
+    .header-banner { height: 140px; }
+    .banner-overlay h1 { font-size: 1.8rem; }
+}
+/* Real-time Dynamic Duration Badge inside Slots */
+.duration-clock {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #e2e8f0;
+    background: rgba(255, 255, 255, 0.1);
+    padding: 2px 8px;
+    border-radius: 20px;
+    margin-top: 5px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    font-family: monospace; /* Keeps character sizes steady while seconds tick */
+}
+</style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header-banner">
+            <img src="http://googleusercontent.com/image_collection/image_retrieval/3101406914808947729_0" alt="Dashboard System Interface" class="banner-img">
+            <div class="banner-overlay">
+                <h1>🚗 ParkIt Control Hub</h1>
+                <p>Automated Management Engine | <span class="rate-tag">500 FRW / Hour</span></p>
+            </div>
+        </div>
+
+        <div class="dashboard">
+            <div class="card stat-total">
+                <span class="stat-label">Total capacity</span>
+                <span class="stat-num" id="total-spots">12</span>
+            </div>
+            <div class="card stat-available">
+                <span class="stat-label">Available Spaces</span>
+                <span class="stat-num" id="available-spots">12</span>
+            </div>
+            <div class="card stat-occupied">
+                <span class="stat-label">Occupied Spaces</span>
+                <span class="stat-num" id="occupied-spots">0</span>
+            </div>
+        </div>
+
+        <div class="workspace">
+            <div class="controls-sidebar">
+                
+                <div class="card action-card active-border">
+                    <h3 class="title-add">📥 Vehicle Check-In</h3>
+                    <form id="checkin-form">
+                        <div class="form-group">
+                            <label for="in-plate">License Plate (Unique)</label>
+                            <input type="text" id="in-plate" placeholder="e.g., RAC 123A" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="in-owner">Driver/Owner Name</label>
+                            <input type="text" id="in-owner" placeholder="John Doe" required>
+                        </div>
+                        <button type="submit" class="btn btn-add">Park Vehicle</button>
+                    </form>
+                </div>
+
+                <div class="card action-card danger-border">
+                    <h3 class="title-delete">📤 Vehicle Check-Out</h3>
+                    <form id="checkout-form">
+                        <div class="form-group">
+                            <label for="out-plate">Enter Vehicle Plate to Delete</label>
+                            <input type="text" id="out-plate" placeholder="e.g., RAC 123A" required>
+                        </div>
+                        <button type="submit" class="btn btn-delete">Calculate Bill & Release</button>
+                    </form>
+                </div>
+
+            </div>
+
+            <div class="card lot-view">
+                <h3>🗺️ Live Lot Map Matrix</h3>
+                <div class="parking-matrix" id="parking-matrix">
+                    </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="invoice-modal">
+        <div class="modal-card">
+            <div class="modal-header">💵 INVOICE RECEIPT</div>
+            <div class="modal-body" id="invoice-receipt-content">
+                </div>
+            <button class="btn btn-add" id="close-modal-btn">Confirm Payment & Clear Spot</button>
+        </div>
+    </div>
+
+    <script>
+document.addEventListener("DOMContentLoaded", () => {
+    const TOTAL_SPOTS = 12;
+    const HOURLY_RATE = 500; // Rate in FRW
+
+    // Synchronize data via browser memory (localStorage)
+    let parkingSpots = JSON.parse(localStorage.getItem("matrix_parking_spots")) || 
+                       Array.from({ length: TOTAL_SPOTS }, (_, i) => ({ id: i + 1, occupied: false, car: null }));
+
+    // Document Node Selections
+    const checkinForm = document.getElementById("checkin-form");
+    const checkoutForm = document.getElementById("checkout-form");
+    const matrixGrid = document.getElementById("parking-matrix");
+    
+    const availableCountEl = document.getElementById("available-spots");
+    const occupiedCountEl = document.getElementById("occupied-spots");
+    
+    // Modal Node Elements for the invoice popup
+    const invoiceModal = document.getElementById("invoice-modal");
+    const receiptContent = document.getElementById("invoice-receipt-content");
+    const closeModalBtn = document.getElementById("close-modal-btn");
+
+    let activeCheckoutSpotId = null; // Temporary holder for the spot chosen to be cleared
+
+    // Helper to calculate a clean, readable duration string (Hours, Minutes, Seconds)
+    function getDurationString(entryTimestamp) {
+        const diffMs = Date.now() - entryTimestamp;
+        
+        const totalSeconds = Math.floor(diffMs / 1000);
+        const hours = Math.floor(totalSeconds / 3600);
+        const minutes = Math.floor((totalSeconds % 3600) / 60);
+        const seconds = totalSeconds % 60;
+
+        return `${hours}h ${minutes}m ${seconds}s`;
+    }
+
+    // Render Matrix Layout Function
+    function renderMatrix() {
+        matrixGrid.innerHTML = "";
+        let occupiedCounter = 0;
+
+        parkingSpots.forEach(spot => {
+            const slotNode = document.createElement("div");
+            slotNode.classList.add("slot");
+            slotNode.setAttribute("data-id", spot.id);
+
+            if (spot.occupied) {
+                slotNode.classList.add("status-occupied");
+                slotNode.innerHTML = `
+                    <span class="slot-tag">S-${spot.id}</span>
+                    <span class="plate-badge">${spot.car.plate}</span>
+                    <span class="owner-lbl">👤 ${spot.car.owner}</span>
+                    <span class="duration-clock" id="clock-spot-${spot.id}">${getDurationString(spot.car.entryTimestamp)}</span>
+                `;
+                occupiedCounter++;
+            } else {
+                slotNode.classList.add("status-free");
+                slotNode.innerHTML = `
+                    <span class="slot-tag">S-${spot.id}</span>
+                    <small style="color: var(--color-green)">[ VACANT ]</small>
+                `;
+            }
+            matrixGrid.appendChild(slotNode);
+        });
+
+        // Update top metric boxes dynamically
+        occupiedCountEl.textContent = occupiedCounter;
+        availableCountEl.textContent = TOTAL_SPOTS - occupiedCounter;
+
+        // Persist data status in browser cache
+        localStorage.setItem("matrix_parking_spots", JSON.stringify(parkingSpots));
+    }
+
+    // Live Clock Engine Loop - Updates only the active duration clocks every 1 second
+    setInterval(() => {
+        parkingSpots.forEach(spot => {
+            if (spot.occupied) {
+                const clockEl = document.getElementById(`clock-spot-${spot.id}`);
+                if (clockEl) {
+                    clockEl.textContent = getDurationString(spot.car.entryTimestamp);
+                }
+            }
+        });
+    }, 1000);
+
+    // INTERACTION 1: PARK CAR (ADD / CHECK-IN)
+    checkinForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+
+        const plateInput = document.getElementById("in-plate").value.trim().toUpperCase();
+        const ownerInput = document.getElementById("in-owner").value.trim();
+
+        // Enforce Plate Uniqueness Check
+        const plateExists = parkingSpots.some(spot => spot.occupied && spot.car.plate === plateInput);
+        if (plateExists) {
+            alert(`Validation Error: Vehicle plate "${plateInput}" is already checked into the system.`);
+            return;
+        }
+
+        // Find Next Available Location
+        const nextFreeSpot = parkingSpots.find(spot => !spot.occupied);
+        if (!nextFreeSpot) {
+            alert("Management Error: Lot capacity reached. No vacant spots remaining.");
+            return;
+        }
+
+        // Write data to spot
+        nextFreeSpot.occupied = true;
+        nextFreeSpot.car = {
+            plate: plateInput,
+            owner: ownerInput,
+            entryTimestamp: Date.now() // Track precisely in milliseconds
+        };
+
+        checkinForm.reset();
+        renderMatrix();
+    });
+
+    // INTERACTION 2: DELETE VEHICLE AUTOMATICALLY VIA TEXT FIELD PLATE (CHECK-OUT)
+    checkoutForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+
+        const searchPlate = document.getElementById("out-plate").value.trim().toUpperCase();
+
+        // Find the spot containing the entered plate
+        const matchingSpot = parkingSpots.find(spot => spot.occupied && spot.car.plate === searchPlate);
+
+        if (!matchingSpot) {
+            alert(`Search Failed: No parked vehicle found with license plate "${searchPlate}".`);
+            return;
+        }
+
+        // Run calculation engine
+        const durationMs = Date.now() - matchingSpot.car.entryTimestamp;
+        let billableHours = durationMs / (1000 * 60 * 60);
+
+        // Capture raw descriptive string before modifications
+        const finalTimeDisplay = getDurationString(matchingSpot.car.entryTimestamp);
+
+        // Round up fractional hours. Sets a minimum baseline of 1 hour for immediate simulation testing.
+        if (billableHours < 1) {
+            billableHours = 1;
+        } else {
+            billableHours = Math.ceil(billableHours);
+        }
+
+        const totalCost = billableHours * HOURLY_RATE;
+
+        // Generate Invoice Modal Structure inside HTML
+        receiptContent.innerHTML = `
+            <div class="receipt-line"><span>Assigned Stall:</span> <strong>Slot ${matchingSpot.id}</strong></div>
+            <div class="receipt-line"><span>License Plate:</span> <strong style="color:var(--color-red)">${matchingSpot.car.plate}</strong></div>
+            <div class="receipt-line"><span>Driver Name:</span> <strong>${matchingSpot.car.owner}</strong></div>
+            <div class="receipt-line"><span>Exact Total Duration:</span> <strong style="color:var(--color-blue)">${finalTimeDisplay}</strong></div>
+            <div class="receipt-line"><span>Billable Units:</span> <strong>${billableHours} Hour(s) (Rounded up)</strong></div>
+            <div class="receipt-line"><span>Tariff Level:</span> <strong>${HOURLY_RATE} FRW / Hr</strong></div>
+            <div class="receipt-line receipt-total"><span>TOTAL BALANCE DUE:</span> <span style="color:var(--color-green)">${totalCost.toLocaleString()} FRW</span></div>
+        `;
+
+        // Cache the spot ID for the upcoming deletion confirmation step
+        activeCheckoutSpotId = matchingSpot.id;
+
+        // Reveal the overlay modal window smoothly
+        invoiceModal.style.display = "flex";
+    });
+
+    // INTERACTION 3: CONFIRM PAYMENT & ERASE CAR FROM THE DATABASE MATRIX
+    closeModalBtn.addEventListener("click", () => {
+        if (activeCheckoutSpotId !== null) {
+            const targetSpot = parkingSpots.find(s => s.id === activeCheckoutSpotId);
+            if (targetSpot) {
+                // Wipe spot completely clean
+                targetSpot.occupied = false;
+                targetSpot.car = null;
+                
+                // Close modal, reset input text field, refresh matrix UI map
+                invoiceModal.style.display = "none";
+                checkoutForm.reset();
+                activeCheckoutSpotId = null;
+                renderMatrix();
+            }
+        }
+    });
+
+    // Initial Execution to map saved data when page opens
+    renderMatrix();
+});</script>
+</body>
+</html>
